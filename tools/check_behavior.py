@@ -11,7 +11,7 @@ from unicorn import arm64_const as arm
 
 
 def hotbar(game):
-    start = 0xB2ED000
+    start = 0xB805000
     with game.open("rb") as f:
         elf = ELFFile(f)
         f.seek(next(elf.address_offsets(start)))
@@ -25,23 +25,24 @@ def hotbar(game):
         cpu.mem_write(start, page)
         cpu.mem_map(0x10000, 0x1000)
         cpu.reg_write(arm.UC_ARM64_REG_X19, 0x10000)
-        cpu.mem_write(0x10180, struct.pack("<f", height))
+        cpu.mem_write(0x100E4, struct.pack("<f", height))
         cpu.reg_write(arm.UC_ARM64_REG_W0, policy)
         cpu.reg_write(arm.UC_ARM64_REG_W23, changed)
         if patched:
-            cpu.mem_write(start + 0x224, bytes.fromhex("1600172a"))
-            cpu.mem_write(start + 0x37C, bytes.fromhex("49000037"))
-        cpu.emu_start(start + 0x20C, start + 0x214, count=2)
-        if cpu.reg_read(arm.UC_ARM64_REG_PC) == start + 0x238:
-            cpu.emu_start(start + 0x238, start + 0x23C)
+            cpu.mem_write(start + 0xD30, bytes.fromhex("1600172a"))
+            cpu.mem_write(start + 0xDB8, bytes.fromhex("49000037"))
+        cpu.reg_write(arm.UC_ARM64_REG_S8, 0x3F800000)
+        cpu.emu_start(start + 0xD18, start + 0xD20, count=2)
+        if cpu.reg_read(arm.UC_ARM64_REG_PC) == start + 0xD60:
+            cpu.emu_start(start + 0xD60, start + 0xD64)
         else:
-            cpu.emu_start(start + 0x224, start + 0x228)
-        cpu.reg_write(arm.UC_ARM64_REG_W23, 0)  # Independent offhand decision.
-        cpu.emu_start(start + 0x2D0, start + 0x37C)
-        cpu.emu_start(start + 0x37C, start + 0x384, count=1)
-        if cpu.reg_read(arm.UC_ARM64_REG_PC) == start + 0x380:
-            cpu.emu_start(start + 0x380, start + 0x384, count=1)
-        copied = cpu.reg_read(arm.UC_ARM64_REG_PC) == start + 0x384
+            cpu.emu_start(start + 0xD30, start + 0xD34)
+            cpu.emu_start(start + 0xD44, start + 0xD64)
+        cpu.emu_start(start + 0xD64, start + 0xDB8)
+        cpu.emu_start(start + 0xDB8, start + 0xDC0, count=1)
+        if cpu.reg_read(arm.UC_ARM64_REG_PC) == start + 0xDBC:
+            cpu.emu_start(start + 0xDBC, start + 0xDC0, count=1)
+        copied = cpu.reg_read(arm.UC_ARM64_REG_PC) == start + 0xDC0
         destination = 0.0 if policy == 2 and not (changed and patched) else 1.0
         new_height = height + max(-0.4, min(0.4, destination - height))
         expected = (
@@ -91,7 +92,7 @@ def camera(library):
         ):
             cpu.mem_write(player, struct.pack("<Q", 0x9999 if local else 0x8888))
             cpu.mem_write(
-                player + 0x218, struct.pack("<Q", component if present else 0)
+                player + 0x238, struct.pack("<Q", component if present else 0)
             )
             args = (player, mode, pos, rot, cause, source)
             for i, v in enumerate(args):

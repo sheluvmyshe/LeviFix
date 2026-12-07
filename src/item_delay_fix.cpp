@@ -1,4 +1,4 @@
-﻿#include "resolver.hpp"
+#include "resolver.hpp"
 #include "settings.hpp"
 #include <android/log.h>
 #include <pl/memory/Patch.hpp>
@@ -7,12 +7,11 @@ namespace {
 // First change the copy condition, then mark the slot transition. This order
 // keeps the original 0/1/2 policy meaningful during install and teardown.
 constexpr unsigned char copyAnchor[] = {
-    0x60, 0x8a, 0x01, 0xbd, 0xe8, 0x87, 0x9f, 0x1a, 0x3f, 0x05,
-    0x00, 0x71, 0x40, 0x00, 0x00, 0x54, 0x68, 0x01, 0x00, 0x34,
-    0x60, 0xe2, 0x00, 0x91, 0xe1, 0x03, 0x15, 0xaa};
+    0x10, 0x20, 0x21, 0x1e, 0xe8, 0x87, 0x9f, 0x1a, 0x3f, 0x5,  0x0, 0x71,
+    0x40, 0x0,  0x0,  0x54, 0x88, 0x1,  0x0,  0x34, 0x60, 0x22, 0x1, 0x91};
 constexpr unsigned char policyAnchor[] = {
-    0x69, 0x6a, 0x41, 0x39, 0x08, 0x01, 0x09, 0x2a, 0xc8, 0x00, 0x00, 0x34,
-    0xf6, 0x03, 0x00, 0x2a, 0x60, 0xe2, 0x00, 0x91, 0xe1, 0x03, 0x15, 0xaa};
+    0x69, 0xaa, 0x41, 0x39, 0x8,  0x1,  0x9, 0x2a, 0xc8, 0x1, 0x0,  0x34,
+    0xf6, 0x3,  0x0,  0x2a, 0x60, 0x22, 0x1, 0x91, 0xe1, 0x3, 0x14, 0xaa};
 constexpr uint8_t copyWhenFlagged[] = {0x49, 0x00, 0x00,
                                        0x37}; // tbnz w9,#0,copy_stack
 constexpr uint8_t markChangedSlot[] = {0x16, 0x00, 0x17,
@@ -39,18 +38,18 @@ ENTRY bool PLMod_Enable() {
     return true;
   if (copyInstalled && !disable())
     return false;
-  auto copy = levifix::resolve(copyAnchor, 0xb2ed370);
-  auto policy = levifix::resolve(policyAnchor, 0xb2ed218);
+  auto copy = levifix::resolve(copyAnchor, 0xb805dac);
+  auto policy = levifix::resolve(policyAnchor, 0xb805d24);
   if (!copy || copy != policy) {
     __android_log_print(ANDROID_LOG_ERROR, "ItemDelayFix",
                         "Unsupported module or nonunique renderer signature");
     return false;
   }
   copyInstalled =
-      pl::memory::writeBytes(copy + 0xb2ed37c, copyWhenFlagged, copyName);
+      pl::memory::writeBytes(copy + 0xb805db8, copyWhenFlagged, copyName);
   if (copyInstalled)
     policyInstalled =
-        pl::memory::writeBytes(policy + 0xb2ed224, markChangedSlot, policyName);
+        pl::memory::writeBytes(policy + 0xb805d30, markChangedSlot, policyName);
   if (!policyInstalled) {
     bool recovered = disable();
     __android_log_print(ANDROID_LOG_ERROR, "ItemDelayFix",
@@ -59,7 +58,7 @@ ENTRY bool PLMod_Enable() {
     return false;
   }
   __android_log_print(ANDROID_LOG_INFO, "ItemDelayFix",
-                      "Enabled main-hand slot update for 1.26.50.4");
+                      "Enabled main-hand slot update for 1.26.60.4");
   return true;
 }
 ENTRY bool PLMod_Disable() { return disable(); }

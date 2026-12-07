@@ -32,7 +32,7 @@ void handle(void *player, uint8_t mode, const Position &pos,
   if (mode == 2 && cause == 1 && source == 4194391 &&
       *static_cast<uintptr_t *>(player) == localVtable) {
     const Rotation *component;
-    memcpy(&component, static_cast<char *>(player) + 0x218, sizeof component);
+    memcpy(&component, static_cast<char *>(player) + 0x238, sizeof component);
     if (component) {
       Rotation look = *component;
       if (std::isfinite(look.pitch) && std::isfinite(look.yaw)) {
@@ -58,25 +58,25 @@ ENTRY bool PLMod_Enable() {
   if (!enabled || installed)
     return true;
   target = nullptr;
-  auto base = levifix::resolve(entryBytes, 0xf9f6278);
+  auto base = levifix::resolve(entryBytes, 0x10200d28);
   if (base) {
     // The local-player vtable uses a different teleportTo override from
     // ServerPlayer.
     uintptr_t teleportMethod;
     memcpy(&teleportMethod,
-           reinterpret_cast<void *>(base + 0x12d08918 + 22 * sizeof(void *)),
+           reinterpret_cast<void *>(base + 0x139f6ea0 + 22 * sizeof(void *)),
            sizeof teleportMethod);
-    constexpr unsigned char rotationAccessor[] = {0x00, 0x0c, 0x41, 0xf9,
-                                                  0xc0, 0x03, 0x5f, 0xd6};
-    if (teleportMethod != base + 0xaaca654 ||
-        memcmp(reinterpret_cast<void *>(base + 0xf563e84), rotationAccessor,
+    constexpr unsigned char rotationAccessor[] = {0x0,  0x1c, 0x41, 0xf9,
+                                                  0xc0, 0x3,  0x5f, 0xd6};
+    if (teleportMethod != base + 0xaf60d00 ||
+        memcmp(reinterpret_cast<void *>(base + 0xfd869b0), rotationAccessor,
                sizeof rotationAccessor)) {
       __android_log_print(ANDROID_LOG_ERROR, "NoCamReset",
                           "LocalPlayer vtable or rotation accessor differs");
       return false;
     }
-    target = reinterpret_cast<void *>(base + 0xf9f6278);
-    localVtable = base + 0x12d08918;
+    target = reinterpret_cast<void *>(base + 0x10200d28);
+    localVtable = base + 0x139f6ea0;
   }
   installed =
       target && pl::memory::hook(target, reinterpret_cast<void *>(handle),
@@ -84,7 +84,7 @@ ENTRY bool PLMod_Enable() {
   __android_log_print(
       installed ? ANDROID_LOG_INFO : ANDROID_LOG_ERROR, "NoCamReset",
       installed
-          ? "Enabled for 1.26.50.4 arm64"
+          ? "Enabled for 1.26.60.4 arm64"
           : "Disabled: module, Build ID, unique handler or hook unavailable");
   return installed;
 }

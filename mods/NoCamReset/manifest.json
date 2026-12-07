@@ -2,9 +2,9 @@
   "type": "preload-native",
   "name": "No Cam Reset",
   "author": "LeviFix",
-  "version": "0.1.0-rc.1",
+  "version": "0.2.0-rc.1",
   "entry": "libNoCamReset.so",
   "minecraft_versions": [
-    "1.26.50.4"
+    "1.26.60.4"
   ]
 }

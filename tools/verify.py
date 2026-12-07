@@ -21,11 +21,11 @@ def verify(game_apk, launcher_apk, dist):
         data = game.read(prefix + "libminecraftpe.so")
     digest = hashlib.sha256(data).hexdigest()
     require(
-        digest == "fac2be5b17ef79419ebd66fe4f9e362a48d7b2067d5e1f649e65c36edf2927e1",
+        digest == "86311ef13fac65cfaa71d04d9d0cccaf45ac9a838879d3e5c362515727666d6e",
         "Unexpected game ELF",
     )
     elf = ELFFile(io.BytesIO(data))
-    anchors = ((0xB2ED218, 24), (0xB2ED370, 24), (0xF9F6278, 40))
+    anchors = ((0xb805d24, 24), (0xb805dac, 24), (0x10200d28, 40))
     segments = [
         s for s in elf.iter_segments() if s["p_type"] == "PT_LOAD" and s["p_flags"] & 1
     ]
@@ -53,7 +53,7 @@ def verify(game_apk, launcher_apk, dist):
             manifest = json.loads(pack.read(name + "/manifest.json"))
             require(
                 manifest["type"] == "preload-native"
-                and manifest["minecraft_versions"] == ["1.26.50.4"],
+                and manifest["minecraft_versions"] == ["1.26.60.4"],
                 name + " manifest",
             )
             require(
@@ -71,7 +71,7 @@ def verify(game_apk, launcher_apk, dist):
             for tag in elf.get_section_by_name(".dynamic").iter_tags("DT_NEEDED")
         }
         require("libpreloader.so" in dependencies, name + " Preloader dependency")
-        for va in [0xB2ED218, 0xB2ED370] if name == "ItemDelayFix" else [0xF9F6278]:
+        for va in [0xb805d24, 0xb805dac] if name == "ItemDelayFix" else [0x10200d28]:
             require(signatures[va] in image, name + " missing runtime signature")
         symbols = list(elf.get_section_by_name(".dynsym").iter_symbols())
         for phase in ("Load", "Enable", "Disable", "Unload"):
