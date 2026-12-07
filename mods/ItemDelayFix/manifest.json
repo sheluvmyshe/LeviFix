@@ -1,0 +1,10 @@
+{
+  "type": "preload-native",
+  "name": "Item Delay Fix",
+  "author": "LeviFix",
+  "version": "0.1.0-rc.1",
+  "entry": "libItemDelayFix.so",
+  "minecraft_versions": [
+    "1.26.50.4"
+  ]
+}
