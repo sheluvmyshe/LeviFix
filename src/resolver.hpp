@@ -12,8 +12,9 @@ struct Query {
   size_t length;
   uintptr_t va;
   uintptr_t base;
+  const unsigned char *expectedId;
 };
-bool matchesBuild(const dl_phdr_info &image) {
+bool matchesBuild(const dl_phdr_info &image, const unsigned char *expectedId) {
   for (int i = 0; i < image.dlpi_phnum; ++i) {
     const auto &segment = image.dlpi_phdr[i];
     if (segment.p_type != PT_NOTE)
@@ -46,7 +47,7 @@ bool matchesBuild(const dl_phdr_info &image) {
       auto name = p + sizeof header;
       if (header.n_type == NT_GNU_BUILD_ID && header.n_namesz == 4 &&
           !memcmp(name, "GNU", 4) && header.n_descsz == sizeof buildId &&
-          !memcmp(name + names, buildId, sizeof buildId))
+          !memcmp(name + names, expectedId, sizeof buildId))
         return true;
       remaining -= length;
       p += length;
@@ -61,9 +62,9 @@ int locate(dl_phdr_info *image, size_t, void *context) {
   const char *slash = strrchr(image->dlpi_name, '/');
   if (strcmp(slash ? slash + 1 : image->dlpi_name, "libminecraftpe.so"))
     return 0;
-  if (!matchesBuild(*image))
-    return 1;
   auto &query = *static_cast<Query *>(context);
+  if (!matchesBuild(*image, query.expectedId))
+    return 1;
   unsigned matches = 0;
   uintptr_t entry = 0;
   for (int i = 0; i < image->dlpi_phnum; ++i) {
@@ -90,8 +91,9 @@ int locate(dl_phdr_info *image, size_t, void *context) {
 }
 
 template <size_t N>
-uintptr_t resolve(const unsigned char (&bytes)[N], uintptr_t va) {
-  Query query{bytes, N, va, 0};
+uintptr_t resolve(const unsigned char (&bytes)[N], uintptr_t va,
+                  const unsigned char (&expectedId)[20] = buildId) {
+  Query query{bytes, N, va, 0, expectedId};
   dl_iterate_phdr(locate, &query);
   return query.base;
 }

@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.22)
 project(LeviFix LANGUAGES CXX)
 if(NOT ANDROID OR NOT ANDROID_ABI STREQUAL "arm64-v8a")
   message(FATAL_ERROR "Use the NDK toolchain with ANDROID_ABI=arm64-v8a")
@@ -19,4 +19,4 @@ function(add_fix name source)
 endfunction()
 add_fix(ItemDelayFix item_delay_fix.cpp)
 add_fix(NoCamReset no_cam_reset.cpp)
-
+add_fix(TouchResponse touch_response.cpp)
