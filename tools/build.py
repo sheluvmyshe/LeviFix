@@ -80,7 +80,12 @@ def main():
                 info.compress_type = zipfile.ZIP_DEFLATED
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
-                out.writestr(info, file.read_bytes())
+                contents = (
+                    file.read_bytes()
+                    if file == library
+                    else file.read_text(encoding="utf-8").encode("utf-8")
+                )
+                out.writestr(info, contents)
         sums.append(
             f"{hashlib.sha256(archive.read_bytes()).hexdigest()}  {archive.name}"
         )
